@@ -244,7 +244,7 @@ def run(root: Callable | None = None, *,
         width, height = window_size or (800, 600)
         native_host = '127.0.0.1' if host == '0.0.0.0' else host
         if reload:
-            shutdown_event = multiprocessing.Event()
+            shutdown_event = native_module.native.SPAWN_CONTEXT.Event()
         native_favicon = str(Path(favicon).resolve()) if favicon and helpers.is_file(favicon) else None
         native_module.activate(protocol, native_host, port, title, width, height, fullscreen, frameless,
                                shutdown_event, native_favicon)
@@ -261,7 +261,7 @@ def run(root: Callable | None = None, *,
         native = False
         show_welcome_message = False
 
-    # NOTE: We save host and port in environment variables so the subprocess started in reload mode can access them.
+    # We save host and port in environment variables so the subprocess started in reload mode can access them.
     os.environ['NICEGUI_HOST'] = host
     os.environ['NICEGUI_PORT'] = str(port)
     os.environ['NICEGUI_PROTOCOL'] = protocol
@@ -275,7 +275,7 @@ def run(root: Callable | None = None, *,
     if kwargs.get('workers', 1) > 1:
         raise ValueError('NiceGUI does not support multiple workers yet.')
 
-    # NOTE: The following lines are basically a copy of `uvicorn.run`, but keep a reference to the `server`.
+    # The following lines are basically a copy of `uvicorn.run`, but keep a reference to the `server`.
 
     config = CustomServerConfig(
         APP_IMPORT_STRING if reload else core.app,
